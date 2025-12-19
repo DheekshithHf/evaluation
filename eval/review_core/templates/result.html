@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>body { font-family: sans-serif; padding: 40px; text-align: center; }</style>
+</head>
+<body>
+    
+    <div id="loading" {% if review.report_content %}style="display:none"{% endif %}>
+        <h1>⚙️ analyzing...</h1>
+        <p>This takes about 60 seconds.</p>
+    </div>
+
+    <div id="result" {% if not review.report_content %}style="display:none"{% endif %}>
+        <h1>Report Ready</h1>
+        <h2>Score: <span id="score">{{ review.score }}</span>/100</h2>
+        <div id="markdown-output" style="text-align: left; background: #eee; padding: 20px;"></div>
+        <br><a href="/">Back</a>
+    </div>
+
+    <div id="raw-data" style="display:none;">{{ review.report_content }}</div>
+
+    <script>
+        const reviewId = "{{ review.id }}";
+        const rawText = document.getElementById('raw-data').innerText;
+
+        // If data is already there on page load, render it
+        if (rawText) {
+            document.getElementById('markdown-output').innerHTML = marked.parse(rawText);
+        } else {
+            // Poll every 3 seconds
+            const interval = setInterval(() => {
+                fetch(`/api/status/${reviewId}/`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.is_done) {
+                        location.reload(); // Reload to show data
+                    }
+                });
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

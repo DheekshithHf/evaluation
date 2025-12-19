@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: sans-serif; padding: 50px; text-align: center;">
+    <h1>🤖 AI Code Evaluator</h1>
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="repo_url" placeholder="GitHub URL" style="padding: 10px; width: 300px;" required>
+        <select name="role" style="padding: 10px;">
+            <option value="senior">senior</option>
+            <option value="intern">intern</option>
+        </select>
+        <button type="submit" style="padding: 10px 20px; background: black; color: white; border: none;">Start Review</button>
+    </form>
+</body>
+</html>
