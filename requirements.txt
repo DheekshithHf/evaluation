@@ -1,0 +1,26 @@
+# Django Framework
+Django
+django-cors-headers
+
+# LlamaIndex - AI/LLM Framework
+llama-index-core
+llama-index-llms-bedrock-converse
+
+
+# AWS SDK for Bedrock
+boto3
+
+# Data Validation
+pydantic
+
+# Git Operations
+GitPython
+
+# Environment Variables
+python-dotenv
+
+# HTTP Requests
+requests
+
+# Numerical Computing
+numpy
