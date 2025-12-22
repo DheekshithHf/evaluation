@@ -1,0 +1,22 @@
+Files reviewed by MaintainabilityAgent:
+Total: 19
+------------------------------------------------------------
+client/src/main.jsx
+client/src/data.js
+client/src/App.scss
+client/README.md
+client/src/pages/landing/Landing.jsx
+README.md
+client/src/components/features/Features.scss
+client/vercel.json
+client/src/components/footer/Footer.jsx
+client/src/pages/landing/Landing.scss
+client/src/pages/chartPage/ChartPage.scss
+client/package.json
+client/src/pages/home/Home.scss
+client/src/components/features/Features.jsx
+client/src/components/footer/Footer.scss
+client/index.html
+package.json
+client/src/components/navbar/Navbar.scss
+client/vite.config.js

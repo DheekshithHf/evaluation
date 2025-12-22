@@ -1,0 +1,9 @@
+Files reviewed by ImplementationAgent:
+Total: 6
+------------------------------------------------------------
+client/src/components/navbar/Navbar.jsx
+client/src/App.jsx
+client/src/theme.js
+client/src/pages/home/Home.jsx
+client/src/pages/chartPage/ChartPage.jsx
+client/src/components/memberList/MemberList.jsx

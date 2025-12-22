@@ -1,0 +1,292 @@
+[
+  {
+    "category": "WEAKNESS",
+    "statement": "The client/README.md file is empty, providing no documentation for the frontend application setup, architecture, or development guidelines. This violates the assignment requirement for a README with installation and execution steps.",
+    "file_name": "client/README.md",
+    "line_start": 1,
+    "line_end": 1,
+    "suggestion": "Create a comprehensive README.md for the client folder with:\n1. Installation steps specific to the frontend\n2. Development server startup instructions\n3. Build and deployment commands\n4. Project structure overview\n5. Key dependencies and their purposes\n\nExample structure:\n```markdown\n# Chartify Frontend\n\n## Installation\n\n```sh\ncd client\nyarn install\n```\n\n## Development\n\n```sh\nyarn dev\n```\n\n## Build\n\n```sh\nyarn build\n```\n\n## Project Structure\n\n- `src/components/` - Reusable React components\n- `src/pages/` - Page-level components\n- `src/styles/` - Global and component styles\n```",
+    "code_snippet": "",
+    "line_numbers": "L1-1"
+  },
+  {
+    "category": "WEAKNESS",
+    "statement": "The root package.json includes unnecessary dependencies (@google-pay/button-react, @google/generative-ai, react-google-recaptcha) that are not mentioned in the assignment requirements and add bloat to the project.",
+    "file_name": "package.json",
+    "line_start": 1,
+    "line_end": 12,
+    "suggestion": "Remove unused dependencies from package.json. The assignment only requires:\n- React and React DOM\n- SCSS/CSS for styling\n- Pretender or similar for API mocking\n- html2canvas and jsPDF for PDF export\n- React Router for navigation\n- Redux Toolkit for state management (if used)\n\nClean package.json should only contain:\n```json\n{\n  \"dependencies\": {\n    \"html2canvas\": \"^1.4.1\",\n    \"jspdf\": \"^3.0.0\",\n    \"react-fast-marquee\": \"^1.6.4\"\n  }\n}\n```",
+    "code_snippet": "{\n  \"dependencies\": {\n    \"@google-pay/button-react\": \"^3.0.10\",\n    \"@google/generative-ai\": \"^0.2.1\",\n    \"chart.js\": \"^4.4.3\",\n    \"html2canvas\": \"^1.4.1\",\n    \"jspdf\": \"^3.0.0\",\n    \"react-fast-marquee\": \"^1.6.4\",\n    \"react-google-recaptcha\": \"^3.1.0\",\n    \"yarn\": \"^1.22.22\"\n  }\n}",
+    "line_numbers": "L1-12"
+  },
+  {
+    "category": "WEAKNESS",
+    "statement": "The client/vite.config.js lacks environment-specific configurations, build optimizations, and no environment variables are documented. This makes it difficult to manage different deployment environments (development, staging, production).",
+    "file_name": "client/vite.config.js",
+    "line_start": 1,
+    "line_end": 7,
+    "suggestion": "Enhance vite.config.js with environment-specific configurations:\n```javascript\nimport { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\n\nexport default defineConfig({\n  plugins: [react()],\n  base: '/',\n  server: {\n    port: 5173,\n    strictPort: false,\n  },\n  build: {\n    outDir: 'dist',\n    sourcemap: process.env.NODE_ENV === 'development',\n    minify: 'terser',\n  },\n  define: {\n    __DEV__: JSON.stringify(process.env.NODE_ENV === 'development'),\n  },\n})\n```\n\nAlso create a .env.example file documenting required environment variables.",
+    "code_snippet": "import { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\n\nexport default defineConfig({\n  plugins: [react()],\n  base: '/'\n})",
+    "line_numbers": "L1-7"
+  },
+  {
+    "category": "WEAKNESS",
+    "statement": "The client/package.json does not include test scripts (e.g., 'test', 'test:watch', 'test:coverage'). The assignment encourages including unit or integration tests, but there's no way to run them.",
+    "file_name": "client/package.json",
+    "line_start": 4,
+    "line_end": 12,
+    "suggestion": "Add test scripts to package.json:\n```json\n\"scripts\": {\n  \"dev\": \"vite\",\n  \"build\": \"vite build\",\n  \"preview\": \"vite preview\",\n  \"test\": \"vitest\",\n  \"test:watch\": \"vitest --watch\",\n  \"test:coverage\": \"vitest --coverage\",\n  \"lint\": \"eslint src --ext .jsx,.js\"\n}\n```\n\nThis enables developers to run tests and linting checks consistently.",
+    "code_snippet": "  \"version\": \"0.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\",\n    \"preview\": \"vite preview\"\n  },\n  \"dependencies\": {\n    \"@emotion/react\": \"^11.10.4\",",
+    "line_numbers": "L4-12"
+  },
+  {
+    "category": "WEAKNESS",
+    "statement": "The client/index.html has an incorrect favicon path (/public/img/chart.png) which will result in a 404 error. The public folder is already served by Vite, so the path should be /img/chart.png.",
+    "file_name": "client/index.html",
+    "line_start": 8,
+    "line_end": 12,
+    "suggestion": "Fix the favicon path in index.html:\n```html\n<!-- Before -->\n<link rel=\"icon\" href=\"/public/img/chart.png\" type=\"image/png\">\n\n<!-- After -->\n<link rel=\"icon\" href=\"/img/chart.png\" type=\"image/png\">\n```\n\nVite automatically serves files from the public folder, so the /public prefix is redundant and causes the asset to not be found.",
+    "code_snippet": "      rel=\"stylesheet\"\n    />\n    <link rel=\"icon\" href=\"/public/img/chart.png\" type=\"image/png\">\n    <style>\n      * {",
+    "line_numbers": "L8-12"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/App.scss",
+    "line_end": 29,
+    "line_start": 5,
+    "statement": "The App.scss file imports Google Fonts inline within SCSS, which causes multiple HTTP requests and is inefficient. Additionally, there's a syntax error on line 3 where the wildcard selector and @import are not properly separated.",
+    "suggestion": "Move font imports to index.html and fix the SCSS syntax:\n\nIn client/index.html:\n```html\n<link href=\"https://fonts.googleapis.com/css2?family=Montserrat:100..900&family=Noto+Sans:100..900&display=swap\" rel=\"stylesheet\" />\n```\n\nIn client/src/App.scss:\n```scss\n* {\n  font-family: 'Noto Sans', sans-serif;\n  \n  .link {\n    text-decoration: none;\n    color: inherit;\n    \n    &:hover {\n      text-decoration: none;\n    }\n  }\n}\n```\n\nThis reduces HTTP requests and improves page load performance.",
+    "code_snippet": "    # ... [Middle 25 lines shown, 7 lines hidden] ...\n  .link {\n    text-decoration: none;\n    color: inherit;\n\n    &:hover{\n      text-decoration: none;\n    }\n  }\n\n  footer{\n    .text-zinc-500 {\n      --tw-text-opacity: 1;\n      color: rgb(250 250 250 / var(--tw-text-opacity));\n    }\n  }\n\n  .btn1{\n    background-color: #eb660d;\n    padding: 10px 20px;\n    color: white;\n    font-weight: 500;\n    width: fit-content;\n    border-radius: 5px;\n    border: none;\n    font-size: 15px;",
+    "line_numbers": "L5-29"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/components/navbar/Navbar.scss",
+    "line_end": 0,
+    "line_start": 0,
+    "statement": "The Navbar.scss has duplicate CSS rules for the .active state (lines 17-51 and 60-87), causing code duplication and maintenance issues. The same styles are defined twice with minor variations.",
+    "suggestion": "Consolidate duplicate .active state rules:\n```scss\n.navbar {\n  // ... other styles\n  \n  &.active {\n    background-color: rgb(255, 128, 0);\n    background-image: linear-gradient(to bottom right, rgb(223, 86, 0), rgb(255, 141, 84));\n    color: #111 !important;\n    border-bottom: 1px solid rgba(193, 193, 193, 0.455);\n    backdrop-filter: blur(20px);\n    -webkit-backdrop-filter: blur(10px);\n    transition: 0.5s ease;\n    \n    .menu-icon span {\n      background-color: black;\n    }\n    \n    .logo .dot {\n      color: #000000;\n      transition: 0.3s ease;\n    }\n  }\n}\n```\n\nRemove the duplicate block (lines 60-87) to reduce file size and improve maintainability.",
+    "code_snippet": "",
+    "line_numbers": "L0-0"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/components/navbar/Navbar.scss",
+    "line_end": 165,
+    "line_start": 150,
+    "statement": "The Navbar.scss has another duplicate .active state rule at lines 152-162, which is identical to the previous .active block. This creates unnecessary code duplication and makes maintenance harder.",
+    "suggestion": "Remove the duplicate .active block (lines 152-162) entirely. Keep only one consolidated .active state definition to avoid confusion and reduce file size.",
+    "code_snippet": "  }\n\n  .navbar.active {\n    background-color: white;\n    color: black;\n    border-bottom: 1px solid rgba(193, 193, 193, 0.455);\n\n    button {\n      background-color: white !important;\n      color: #bf661d !important;\n      border: 1px solid #bf661d !important;\n    }\n  }\n\n  .menu-icon {\n    display: none;",
+    "line_numbers": "L150-165"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/pages/home/Home.scss",
+    "line_end": 122,
+    "line_start": 98,
+    "statement": "The Home.scss media query at line 93 uses @media (max-width: 768px) but the styles inside are not properly nested within the media query scope. The .marquee-section, .gallery-item, and .gallery-image styles appear to be orphaned and not associated with any parent selector.",
+    "suggestion": "Properly structure the media query with correct nesting:\n```scss\n@media (max-width: 768px) {\n  .marquee-section {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    margin-top: -45px;\n  }\n\n  .gallery-item {\n    width: 46vw;\n    height: 100%;\n    margin-right: 20px;\n    transition: transform 0.3s ease;\n\n    &:hover {\n      transform: translateY(-5px);\n    }\n  }\n\n  .gallery-image {\n    width: 97%;\n    height: 90%;\n    object-fit: cover;\n    border-radius: 8px;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);\n    transition: all 0.3s ease;\n\n    &:hover {\n      transform: scale(1.02);\n      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);\n    }\n  }\n}\n```",
+    "code_snippet": "    # ... [Middle 25 lines shown, 10 lines hidden] ...\n    align-items: center;\n    justify-content: center;\n    margin-top: -45px;\n  }\n\n  .gallery-item {\n    width: 46vw;\n    height: 100%;\n    margin-right: 20px;\n    transition: transform 0.3s ease;\n    \n    &:hover {\n      transform: translateY(-5px);\n    }\n  }\n\n  .gallery-image {\n    width: 97%;\n    height: 90%;\n    object-fit: cover;\n    border-radius: 8px;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);\n    transition: all 0.3s ease;\n    \n    &:hover {",
+    "line_numbers": "L98-122"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/pages/landing/Landing.scss",
+    "line_end": 193,
+    "line_start": 170,
+    "statement": "The Landing.scss file defines keyframe animations (@keyframes fadeInUp and @keyframes float) at the end of the file, but they should be defined at the top or in a separate animations file for better organization and reusability.",
+    "suggestion": "Move keyframe animations to the top of the file or create a separate _animations.scss file:\n\nCreate client/src/styles/_animations.scss:\n```scss\n@keyframes fadeInUp {\n  from {\n    opacity: 0;\n    transform: translateY(20px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n@keyframes float {\n  0% {\n    transform: translateY(0px);\n  }\n  50% {\n    transform: translateY(-20px);\n  }\n  100% {\n    transform: translateY(0px);\n  }\n}\n```\n\nThen import in Landing.scss:\n```scss\n@import '../styles/animations';\n```\n\nThis improves code organization and allows animations to be reused across components.",
+    "code_snippet": "}\n\n@keyframes fadeInUp {\n  from {\n    opacity: 0;\n    transform: translateY(20px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n@keyframes float {\n  0% {\n    transform: translateY(0px);\n  }\n  50% {\n    transform: translateY(-20px);\n  }\n  100% {\n    transform: translateY(0px);\n  }\n}",
+    "line_numbers": "L170-193"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/pages/chartPage/ChartPage.scss",
+    "line_end": 304,
+    "line_start": 280,
+    "statement": "The ChartPage.scss has hardcoded team-specific colors and styles (lines 270-313) using data-team attribute selectors. This creates tight coupling between CSS and data structure, making it difficult to add new teams or change colors without modifying CSS.",
+    "suggestion": "Create a reusable team color system using CSS variables:\n\n```scss\n:root {\n  --team-executive-color: #4caf50;\n  --team-engineering-color: #2196f3;\n  --team-it-color: #9c27b0;\n  --team-finance-color: #ff9800;\n}\n\n.org-node {\n  border: 2px solid var(--team-color, #ccc);\n  background: linear-gradient(to bottom, #ffffff, var(--team-bg-color, #f5f5f5));\n  \n  .avatar-image {\n    border-color: var(--team-color, #ccc) !important;\n  }\n}\n\n.org-node[data-team=\"Executive\"] {\n  --team-color: var(--team-executive-color);\n  --team-bg-color: #f1f8e9;\n}\n\n.org-node[data-team=\"Engineering\"] {\n  --team-color: var(--team-engineering-color);\n  --team-bg-color: #e3f2fd;\n}\n\n.org-node[data-team=\"IT\"] {\n  --team-color: var(--team-it-color);\n  --team-bg-color: #f3e5f5;\n}\n\n.org-node[data-team=\"Finance\"] {\n  --team-color: var(--team-finance-color);\n  --team-bg-color: #fff3e0;\n}\n```\n\nThis approach makes it easier to add new teams and maintain consistent styling.",
+    "code_snippet": "    # ... [Middle 25 lines shown, 19 lines hidden] ...\n  .avatar-image {\n    border-color: #2196f3 !important;\n  }\n}\n.org-node[data-team=\"IT\"] {\n  border: 2px solid #9c27b0;\n  background: linear-gradient(to bottom, #ffffff, #f3e5f5);\n  .avatar-image {\n    border-color: #9c27b0 !important;\n  }\n}\n.org-node[data-team=\"Finance\"] {\n  border: 2px solid #ff9800;\n  background: linear-gradient(to bottom, #ffffff, #fff3e0);\n  .avatar-image {\n    border-color: #ff9800 !important;\n  }\n}\n.org-node[data-team=\"Executive\"] + .org-children:before,\n.org-node[data-team=\"Executive\"] + .org-children:after {\n  background-color: #4caf50;\n}\n.org-node[data-team=\"Engineering\"] + .org-children:before,\n.org-node[data-team=\"Engineering\"] + .org-children:after {\n  background-color: #2196f3;",
+    "line_numbers": "L280-304"
+  },
+  {
+    "category": "STRENGTH",
+    "file_name": "client/src/pages/chartPage/ChartPage.scss",
+    "line_end": 0,
+    "line_start": 0,
+    "statement": "The ChartPage.scss includes comprehensive responsive design with media queries for different screen sizes (768px, 992px, 2560px, 3024px) and retina displays. This demonstrates good attention to cross-device compatibility and accessibility.",
+    "suggestion": "This is a best practice. The media queries cover:\n1. Mobile devices (max-width: 768px)\n2. Tablets (max-width: 992px)\n3. Large displays (min-width: 2560px, 3024px)\n4. Retina displays (min-resolution: 192dpi)\n\nContinue maintaining these responsive breakpoints and consider documenting them in a separate _breakpoints.scss file for consistency across the project.",
+    "code_snippet": "",
+    "line_numbers": "L0-0"
+  },
+  {
+    "category": "STRENGTH",
+    "file_name": "client/src/pages/chartPage/ChartPage.scss",
+    "line_end": 336,
+    "line_start": 322,
+    "statement": "The ChartPage.scss includes a well-designed pulse animation for drop-target feedback (lines 324-334), providing clear visual feedback to users during drag-and-drop operations. This enhances user experience and accessibility.",
+    "suggestion": "This is a good implementation. The pulse animation provides:\n1. Clear visual feedback for valid drop targets\n2. Smooth animation that doesn't distract\n3. Proper use of box-shadow for the pulse effect\n\nConsider documenting this animation pattern and reusing it for other interactive elements in the application.",
+    "code_snippet": "  animation: pulse 1.5s infinite;\n}\n@keyframes pulse {\n  0% {\n    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);\n  }\n  70% {\n    box-shadow: 0 0 0 15px rgba(76, 175, 80, 0);\n  }\n  100% {\n    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);\n  }\n}\n@media (max-width: 992px) {\n  .org-chart-layout {",
+    "line_numbers": "L322-336"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/components/footer/Footer.jsx",
+    "line_end": 28,
+    "line_start": 4,
+    "statement": "The Footer.jsx component has unused imports (Link from react-router-dom is imported but never used) and contains empty/incomplete sections (lines 10-11 and 16 have empty divs). This indicates incomplete implementation or dead code.",
+    "suggestion": "Clean up the Footer component:\n```jsx\nimport React from \"react\";\nimport \"./Footer.scss\";\n\nfunction Footer() {\n  return (\n    <div className=\"footer\">\n      <div className=\"container\">\n        <hr />\n        <div className=\"bottom\">\n          <div className=\"left\">\n            <h2>happyfox chartify.</h2>\n          </div>\n          <div className=\"right\">\n            <div className=\"link\">\n              <img src=\"/img/language.png\" alt=\"Language selector\" />\n              <span>English</span>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  );\n}\n\nexport default Footer;\n```\n\nRemove unused imports and empty sections to improve code clarity.",
+    "code_snippet": "    # ... [Middle 25 lines shown, 6 lines hidden] ...\n\nfunction Footer() {\n  return (\n    <div className=\"footer\">\n      <div className=\"container\">\n        <div className=\"top\">\n          \n        </div>\n        <hr />\n        <div className=\"bottom\">\n          <div className=\"left\">\n            <h2>happyfox chartify.</h2>\n            <span></span>\n          </div>\n          <div className=\"right\">\n           \n            <div className=\"link\">\n              <img src=\"/img/language.png\" alt=\"\" />\n              <span>English</span>\n            </div>\n            \n            \n          </div>\n        </div>\n      </div>",
+    "line_numbers": "L4-28"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/components/features/Features.jsx",
+    "line_end": 0,
+    "line_start": 0,
+    "statement": "The Features.jsx component uses hardcoded feature data (lines 14-52) instead of externalizing it to a configuration file. This makes it difficult to maintain, update, or reuse the features list.",
+    "suggestion": "Extract feature data to a separate configuration file:\n\nCreate client/src/data/features.js:\n```javascript\nexport const featuresData = [\n  {\n    id: 'search',\n    title: 'Employee List & Search',\n    description: 'Displays a list of employees with search and filter options.',\n    icon: 'search'\n  },\n  {\n    id: 'chart',\n    title: 'Interactive Org Chart',\n    description: 'Visualizes the employee hierarchy based on manager relationships.',\n    icon: 'chart'\n  },\n  {\n    id: 'drag',\n    title: 'Drag & Drop',\n    description: 'Allows users to change reporting structures by dragging and dropping employees.',\n    icon: 'drag'\n  },\n  {\n    id: 'download',\n    title: 'Download as PDF',\n    description: 'Enables exporting the org chart as a PDF file.',\n    icon: 'download'\n  }\n];\n```\n\nThen update Features.jsx:\n```jsx\nimport { featuresData } from '../../data/features';\n\nconst FeaturesSection = () => {\n  return (\n    <section className=\"employee-org-section\">\n      {/* ... */}\n      <div className=\"features-grid\">\n        {featuresData.map(feature => (\n          <div key={feature.id} className=\"feature-card\">\n            <div className={`feature-icon ${feature.icon}`}>\n              <i className={`icon-${feature.icon}`}></i>\n            </div>\n            <div className=\"feature-content\">\n              <h3>{feature.title}</h3>\n              <p>{feature.description}</p>\n            </div>\n          </div>\n        ))}\n      </div>\n      {/* ... */}\n    </section>\n  );\n};\n```",
+    "code_snippet": "",
+    "line_numbers": "L0-0"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/data.js",
+    "line_end": 14,
+    "line_start": 1,
+    "statement": "The client/src/data.js file contains hardcoded employee data with image paths that assume images exist in the public folder. There's no validation, error handling, or documentation about the data structure. Additionally, the file lacks JSDoc comments explaining the data schema.",
+    "suggestion": "Enhance data.js with proper documentation and validation:\n\n```javascript\n/**\n * Employee data structure\n * @typedef {Object} Employee\n * @property {number} id - Unique employee identifier\n * @property {string} name - Employee full name\n * @property {string} designation - Job title/role\n * @property {string} team - Department/team name\n * @property {number|null} managerId - ID of the manager (null for CEO)\n * @property {string} image - Path to employee avatar image\n */\n\n/**\n * Mock employee data for the organization chart\n * This data is used to populate the employee list and build the org hierarchy\n * @type {Employee[]}\n */\nexport const employeeData = [\n  {\n    id: 1,\n    name: \"Vishaal Krishna\",\n    designation: \"CEO\",\n    team: \"Executive\",\n    managerId: null,\n    image: \"/img/m1.png\"\n  },\n  // ... rest of employees\n];\n\n/**\n * Validates employee data structure\n * @param {Employee} employee - Employee object to validate\n * @returns {boolean} True if valid, false otherwise\n */\nexport const validateEmployee = (employee) => {\n  return (\n    employee.id &&\n    employee.name &&\n    employee.designation &&\n    employee.team &&\n    typeof employee.managerId === 'number' || employee.managerId === null\n  );\n};\n```",
+    "code_snippet": "export const employeeData = [\n    { id: 1, name: \"Vishaal Krishna\", designation: \"CEO\", team: \"Executive\", managerId: null, image: \"/img/m1.png\" },\n    { id: 2, name: \"Arun Kumar\", designation: \"CTO\", team: \"Executive\", managerId: 1, image: \"/img/m2.png\" },\n    { id: 3, name: \"Priya Ramesh\", designation: \"CFO\", team: \"Finance\", managerId: 1, image: \"/img/w1.png\" },\n    { id: 4, name: \"Vikram Patel\", designation: \"VP of Engineering\", team: \"Engineering\", managerId: 2, image: \"/img/m3.png\" },\n    { id: 5, name: \"Sunita Verma\", designation: \"VP of IT\", team: \"IT\", managerId: 2, image: \"/img/w2.png\" },\n    { id: 6, name: \"Manoj Sekar\", designation: \"VP of Finance\", team: \"Finance\", managerId: 3, image: \"/img/m4.png\" },\n    { id: 7, name: \"Ramesh Yadav\", designation: \"Engineering Manager\", team: \"Engineering\", managerId: 4, image: \"/img/m5.png\" },\n    { id: 8, name: \"Anjali\", designation: \"IT Manager\", team: \"IT\", managerId: 5, image: \"/img/w3.png\" },\n    { id: 9, name: \"Mohammed Shakithiyan\", designation: \"Financial Analyst\", team: \"Finance\", managerId: 6, image: \"/img/m6.png\" },\n    { id: 10, name: \"Neha Sri\", designation: \"Software Engineer\", team: \"Engineering\", managerId: 7, image: \"/img/w4.png\" },\n    { id: 11, name: \"Suresh Kumar\", designation: \"System Administrator\", team: \"IT\", managerId: 8, image: \"/img/m7.png\" },\n    { id: 12, name: \"Kavita\", designation: \"Accountant\", team: \"Finance\", managerId: 9, image: \"/img/w5.png\" },\n];",
+    "line_numbers": "L1-14"
+  },
+  {
+    "category": "STRENGTH",
+    "file_name": "client/src/main.jsx",
+    "line_end": 9,
+    "line_start": 1,
+    "statement": "The client/src/main.jsx file correctly uses React.StrictMode, which helps identify potential problems in the application during development by highlighting unsafe lifecycle methods and deprecated APIs.",
+    "suggestion": "This is a best practice. React.StrictMode provides:\n1. Identification of components with unsafe lifecycles\n2. Warning about legacy string ref API usage\n3. Warning about deprecated findDOMNode usage\n4. Unexpected side effects detection\n\nContinue using StrictMode in development. Consider documenting this in the project's development guidelines.",
+    "code_snippet": "import React from 'react'\nimport ReactDOM from 'react-dom/client'\nimport App from './App'\n\nReactDOM.createRoot(document.getElementById('root')).render(\n  <React.StrictMode>\n    <App />\n  </React.StrictMode>,\n)",
+    "line_numbers": "L1-9"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/components/features/Features.scss",
+    "line_end": 162,
+    "line_start": 137,
+    "statement": "The Features.scss file defines icon styles using inline SVG data URIs (lines 139-162), which makes the CSS file large and difficult to maintain. These SVGs should be extracted to separate files or a sprite sheet.",
+    "suggestion": "Extract SVG icons to separate files:\n\nCreate client/public/icons/search.svg, chart.svg, drag.svg, download.svg\n\nThen update Features.scss:\n```scss\n.icon-search {\n  background-image: url('/icons/search.svg');\n}\n\n.icon-chart {\n  background-image: url('/icons/chart.svg');\n}\n\n.icon-drag {\n  background-image: url('/icons/drag.svg');\n}\n\n.icon-download {\n  background-image: url('/icons/download.svg');\n}\n```\n\nAlternatively, use a React icon library like react-icons (already in dependencies) to replace these custom SVGs:\n```jsx\nimport { AiOutlineSearch, AiOutlineDownload } from 'react-icons/ai';\nimport { BiChart } from 'react-icons/bi';\n\n<div className=\"feature-icon search\">\n  <AiOutlineSearch />\n</div>\n```",
+    "code_snippet": "  \n  \n  [class^=\"icon-\"] {\n    display: inline-block;\n    width: 24px;\n    height: 24px;\n    background-size: contain;\n    background-repeat: no-repeat;\n    background-position: center;\n  }\n  \n  .icon-search {\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234da6ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E\");\n  }\n  \n  .icon-chart {\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300d1b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'/%3E%3Cpolyline points='3.27 6.96 12 12.01 20.73 6.96'/%3E%3Cline x1='12' y1='22.08' x2='12' y2='12'/%3E%3C/svg%3E\");\n  }\n  \n  .icon-drag {\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6b6b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l-3 3 3 3'/%3E%3Cpath d='M9 5l3-3 3 3'/%3E%3Cpath d='M15 19l3 3 3-3'/%3E%3Cpath d='M19 9l3 3-3 3'/%3E%3Cpath d='M2 12h20'/%3E%3Cpath d='M12 2v20'/%3E%3C/svg%3E\");\n  }\n  \n  .icon-download {\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9f43' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' y1='15' x2='12' y2='3'/%3E%3C/svg%3E\");\n  }",
+    "line_numbers": "L137-162"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/pages/landing/Landing.jsx",
+    "line_end": 30,
+    "line_start": 6,
+    "statement": "The Landing.jsx component has a hardcoded image path (/img/team.png) without any alt text optimization or error handling. The component also lacks proper semantic HTML structure and accessibility attributes.",
+    "suggestion": "Improve Landing.jsx with better accessibility and error handling:\n```jsx\nimport React from 'react';\nimport './Landing.scss';\nimport { Link } from 'react-router-dom';\n\nexport const Landing = () => {\n  return (\n    <div className='hero'>\n      <div className='container'>\n        <div className='content'>\n          <p className='subtitle'>Chart Your Organization</p>\n          <h1 className='title'>\n            Build & Manage <span>Team Structures</span> with{' '}\n            <span>Drag-and-Drop</span> Ease\n          </h1>\n          <p className='description'>\n            Create, visualize, and update your organization chart effortlessly. Empower your team with a clear and dynamic hierarchy.\n          </p>\n          <Link to=\"/chart-page\" className='link'>\n            <button className='get-started-btn' aria-label=\"View Demo\">\n              View Demo\n            </button>\n          </Link>\n        </div>\n\n        <div className='image'>\n          <img \n            src=\"/img/team.png\" \n            alt=\"Team collaboration and organization structure visualization\" \n            loading=\"lazy\"\n          />\n        </div>\n      </div>\n    </div>\n  );\n};\n```\n\nImprovements:\n1. Added aria-label to button for screen readers\n2. Added descriptive alt text to image\n3. Added loading=\"lazy\" for performance\n4. Removed unnecessary className='link' wrapper",
+    "code_snippet": "    # ... [Middle 25 lines shown, 9 lines hidden] ...\n\nexport const Landing = () => {\n  return (\n    <div className='hero'>\n      <div className='container'>\n        <div className='content'>\n          <p className='subtitle'>Chart Your Organization</p>\n          <h1 className='title'>\n    Build & Manage <span>Team Structures</span> with{' '}\n    <span>Drag-and-Drop</span> Ease\n</h1>\n<p className='description'>\n    Create, visualize, and update your organization chart effortlessly. Empower your team with a clear and dynamic hierarchy.\n</p>\n\n<Link to=\"/chart-page\" className='link'>  <button className='get-started-btn'>\n         \n           View Demo\n          </button>\n          </Link>\n        </div>\n\n        <div className='image'>\n          <img src=\"/img/team.png\" alt=\"Hero\" />\n        </div>",
+    "line_numbers": "L6-30"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/pages/home/Home.scss",
+    "line_end": 0,
+    "line_start": 0,
+    "statement": "The Home.scss file has inconsistent naming conventions and structure. Classes like .slide-title, .slide-title1, .slide-title2 suggest poor naming strategy. Additionally, there are magic numbers (60px margins, 200px gaps) that should be defined as variables.",
+    "suggestion": "Refactor Home.scss with consistent naming and variables:\n\n```scss\n// Define spacing variables\n$spacing-xs: 10px;\n$spacing-sm: 20px;\n$spacing-md: 50px;\n$spacing-lg: 60px;\n$spacing-xl: 200px;\n\n// Define color variables\n$color-primary: #ff6b1a;\n$color-dark: #070707;\n$color-accent: #bf841d;\n\n.slide-title {\n  text-align: left;\n  margin-left: $spacing-lg;\n  margin-top: $spacing-xs;\n  \n  h2 {\n    font-size: 24px;\n    color: $color-dark;\n  }\n}\n\n.slide-title--with-underline {\n  text-align: left;\n  margin-left: $spacing-lg;\n  margin-top: $spacing-md;\n  position: relative;\n  display: inline-block;\n  \n  &::before {\n    content: \"\";\n    position: absolute;\n    bottom: -2px;\n    left: 0;\n    width: 30%;\n    height: 2px;\n    background-color: $color-accent;\n  }\n  \n  h2 {\n    font-size: 24px;\n    color: $color-dark;\n    margin: 0;\n    padding: 5px 0;\n    text-transform: uppercase;\n    font-weight: bold;\n  }\n}\n\n.features {\n  background-color: #fff;\n  display: flex;\n  justify-content: center;\n  padding: $spacing-md 20px $spacing-lg 20px;\n  \n  &.dark {\n    padding: $spacing-md 0px $spacing-md 0px;\n    margin: 80px 30px $spacing-md 30px;\n    border-radius: 15px;\n    background: linear-gradient(45deg, #ff4d00, #ff8533);\n  }\n  \n  .container {\n    width: 1400px;\n    display: flex;\n    align-items: center;\n    gap: $spacing-xl;\n  }\n}\n```\n\nThis approach:\n1. Uses consistent naming conventions (BEM-like)\n2. Centralizes magic numbers as variables\n3. Makes the code more maintainable and scalable",
+    "code_snippet": "",
+    "line_numbers": "L0-0"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/pages/home/Home.scss",
+    "line_end": 0,
+    "line_start": 0,
+    "statement": "The Home.scss .explore section has complex nested media queries and repeated button styles (lines 308-321 and 374-387) that are duplicated. This violates DRY principle and makes maintenance harder.",
+    "suggestion": "Consolidate button styles and media queries:\n\n```scss\n.explore {\n  display: flex;\n  justify-content: center;\n  padding: 100px 0px;\n  align-items: center;\n  \n  .container {\n    width: 1400px;\n    \n    h1 {\n      color: #555;\n    }\n    \n    button {\n      display: none;\n      justify-content: center;\n      background-color: #ec9b40;\n      border: none;\n      color: white;\n      margin-top: 20px;\n      padding: 10px 20px;\n      border-radius: 5px;\n      width: max-content;\n      font-size: 16px;\n      cursor: pointer;\n    }\n    \n    .items {\n      width: 100%;\n      display: flex;\n      justify-content: space-between;\n      flex-wrap: wrap;\n      \n      .item {\n        width: 250px;\n        height: 150px;\n        display: flex;\n        flex-direction: column;\n        gap: 10px;\n        align-items: center;\n        justify-content: center;\n        text-align: center;\n        cursor: pointer;\n        \n        img {\n          width: 50px;\n          height: 50px;\n        }\n        \n        .line {\n          width: 50px;\n          height: 2px;\n          background-color: lightgray;\n          transition: all .3s ease;\n        }\n        \n        span {\n          font-weight: 300;\n        }\n        \n        &:hover .line {\n          width: 80px;\n          background-color: #bf791d;\n        }\n      }\n    }\n  }\n  \n  @media (max-width: 768px) {\n    .container {\n      display: flex;\n      justify-content: center;\n      align-items: center;\n      flex-direction: column;\n      \n      button {\n        display: flex;\n      }\n      \n      h1 {\n        font-size: 23px;\n      }\n      \n      .items {\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        flex-direction: column;\n        \n        .item {\n          width: calc(50% - 20px);\n          \n          &:nth-child(n+5) {\n            display: none;\n          }\n        }\n      }\n    }\n  }\n}\n```\n\nThis consolidates all button styles in one place and properly nests media queries.",
+    "code_snippet": "",
+    "line_numbers": "L0-0"
+  },
+  {
+    "category": "STRENGTH",
+    "file_name": "client/src/pages/chartPage/ChartPage.scss",
+    "line_end": 0,
+    "line_start": 0,
+    "statement": "The ChartPage.scss demonstrates excellent layout structure with clear separation of concerns between sidebar and main-content areas. The use of flexbox and proper z-index management shows good understanding of CSS layout principles.",
+    "suggestion": "This is a best practice. The layout structure:\n1. Uses flexbox for responsive layout\n2. Properly manages z-index for layering\n3. Separates concerns (sidebar vs main content)\n4. Includes proper overflow handling\n\nConsider documenting this layout pattern as a reference for other pages in the application.",
+    "code_snippet": "",
+    "line_numbers": "L0-0"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/src/pages/chartPage/ChartPage.scss",
+    "line_end": 392,
+    "line_start": 379,
+    "statement": "The ChartPage.scss includes touch-specific media query (@media (hover: none)) but only disables hover effects without providing alternative touch feedback mechanisms. This is incomplete accessibility support for touch devices.",
+    "suggestion": "Enhance touch device support with proper feedback:\n\n```scss\n@media (hover: none) and (pointer: coarse) {\n  .org-node {\n    &:hover {\n      transform: none !important;\n    }\n    \n    &:active {\n      transform: translateY(-2px);\n      box-shadow: 0 8px 16px rgba(33, 150, 243, 0.3);\n    }\n    \n    &:focus {\n      outline: 2px solid #2196f3;\n      outline-offset: 2px;\n    }\n  }\n  \n  .employee-list-item {\n    &:active {\n      background-color: #555555;\n      transform: scale(0.98);\n    }\n    \n    &:focus {\n      outline: 2px solid #ff6b1a;\n      outline-offset: 2px;\n    }\n  }\n}\n```\n\nThis provides:\n1. Visual feedback on touch (active state)\n2. Focus indicators for keyboard navigation\n3. Better accessibility for touch device users",
+    "code_snippet": "}\n// Add touch handling for mobile\n@media (hover: none) {\n  .org-node {\n    &:hover {\n      transform: none !important;\n    }\n    &:active {\n      transform: translateY(-2px);\n    }\n  }\n}\n.MuiSnackbar-root {\n  z-index: 1400;",
+    "line_numbers": "L379-392"
+  },
+  {
+    "category": "SECURITY_RISK",
+    "file_name": "client/vercel.json",
+    "line_end": 6,
+    "line_start": 1,
+    "statement": "The vercel.json configuration uses a catch-all rewrite rule that redirects all requests to /index.html. While this is necessary for SPA routing, it lacks proper error handling and doesn't distinguish between API requests and page requests, which could cause issues if the backend API is on the same domain.",
+    "suggestion": "Enhance vercel.json with more specific routing rules:\n\n```json\n{\n  \"rewrites\": [\n    {\n      \"source\": \"/api/:path*\",\n      \"destination\": \"https://api.example.com/:path*\"\n    },\n    {\n      \"source\": \"/(.*)\",\n      \"destination\": \"/index.html\"\n    }\n  ],\n  \"headers\": [\n    {\n      \"source\": \"/(.*)\",\n      \"headers\": [\n        {\n          \"key\": \"Cache-Control\",\n          \"value\": \"public, max-age=3600, s-maxage=3600\"\n        },\n        {\n          \"key\": \"X-Content-Type-Options\",\n          \"value\": \"nosniff\"\n        },\n        {\n          \"key\": \"X-Frame-Options\",\n          \"value\": \"DENY\"\n        }\n      ]\n    }\n  ]\n}\n```\n\nThis configuration:\n1. Separates API requests from page requests\n2. Adds security headers (X-Content-Type-Options, X-Frame-Options)\n3. Implements proper caching strategy",
+    "code_snippet": "{\n    \"rewrites\": [\n      { \"source\": \"/(.*)\", \"destination\": \"/index.html\" }\n    ]\n  }",
+    "line_numbers": "L1-6"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/package.json",
+    "line_end": 56,
+    "line_start": 46,
+    "statement": "The client/package.json devDependencies include ESLint but there's no .eslintrc configuration file visible. Without a proper ESLint configuration, the linting rules are not enforced, making code quality inconsistent across the project.",
+    "suggestion": "Create a .eslintrc.json file in the client folder:\n\n```json\n{\n  \"env\": {\n    \"browser\": true,\n    \"es2021\": true,\n    \"node\": true\n  },\n  \"extends\": [\n    \"eslint:recommended\",\n    \"plugin:react/recommended\",\n    \"plugin:react-hooks/recommended\"\n  ],\n  \"parserOptions\": {\n    \"ecmaFeatures\": {\n      \"jsx\": true\n    },\n    \"ecmaVersion\": \"latest\",\n    \"sourceType\": \"module\"\n  },\n  \"plugins\": [\n    \"react\",\n    \"react-hooks\"\n  ],\n  \"rules\": {\n    \"react/react-in-jsx-scope\": \"off\",\n    \"react/prop-types\": \"warn\",\n    \"no-unused-vars\": \"warn\",\n    \"no-console\": \"warn\"\n  },\n  \"settings\": {\n    \"react\": {\n      \"version\": \"detect\"\n    }\n  }\n}\n```\n\nAlso create .eslintignore:\n```\nnode_modules/\ndist/\nbuild/\n.vite/\n```\n\nAnd add to package.json scripts:\n```json\n\"lint\": \"eslint src --ext .jsx,.js\",\n\"lint:fix\": \"eslint src --ext .jsx,.js --fix\"\n```",
+    "code_snippet": "    \"sass\": \"^1.58.0\"\n  },\n  \"devDependencies\": {\n    \"@types/react\": \"^18.0.26\",\n    \"@types/react-dom\": \"^18.0.9\",\n    \"@vitejs/plugin-react\": \"^3.0.0\",\n    \"eslint\": \"^8.33.0\",\n    \"eslint-plugin-react\": \"^7.32.2\",\n    \"vite\": \"^4.0.0\"\n  }\n}",
+    "line_numbers": "L46-56"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "README.md",
+    "line_end": 62,
+    "line_start": 38,
+    "statement": "The README.md installation instructions mention that ESLint dependencies may take time to install (line 45), but there's no guidance on troubleshooting or what to do if installation fails. Additionally, there's no mention of Node.js version requirements or system prerequisites.",
+    "suggestion": "Enhance README.md with better installation guidance:\n\n```markdown\n## Prerequisites\n\n- Node.js >= 16.0.0\n- npm >= 8.0.0 or yarn >= 1.22.0\n- Git\n\n## Installation\n\n1. Clone the repository:\n   ```sh\n   git clone https://github.com/Vishaal19fl/happyfox-assignment-chartify.git\n   cd chartify\n   ```\n\n2. Install root dependencies:\n   ```sh\n   yarn install\n   ```\n   **Note:** This may take a few minutes as it includes ESLint and other development tools.\n\n3. Navigate to the client folder and install frontend dependencies:\n   ```sh\n   cd client\n   yarn install\n   ```\n   **Note:** ESLint dependencies may take some time to install. If you encounter issues, try:\n   ```sh\n   yarn install --network-timeout 100000\n   ```\n\n4. Start the development server:\n   ```sh\n   yarn dev\n   ```\n\nThe application will be available at `http://localhost:5173/`.\n\n## Troubleshooting\n\n- **Port 5173 already in use:** Change the port in `client/vite.config.js`\n- **Module not found errors:** Delete `node_modules` and `yarn.lock`, then run `yarn install` again\n- **ESLint installation timeout:** Use `yarn install --network-timeout 100000`\n```",
+    "code_snippet": "    # ... [Middle 25 lines shown, 21 lines hidden] ...\n   ```\n\n3. Navigate to the client folder and install frontend dependencies:\n   ```sh\n   cd client\n   yarn install\n   ```\n   **Note:** ESLint dependencies may take some time to install.\n\n4. Start the development server:\n   ```sh\n   yarn dev\n   ```\n\nThe application will be available at `http://localhost:5173/`.\n\n## Usage\n\n1. View the employee list on the left panel.\n2. Use the search bar and filters to find specific employees.\n3. Drag and drop employees to change their reporting structure.\n4. Click the \"Download PDF\" button to save the chart.\n\n## Technologies Used",
+    "line_numbers": "L38-62"
+  },
+  {
+    "category": "WEAKNESS",
+    "file_name": "client/index.html",
+    "line_end": 25,
+    "line_start": 9,
+    "statement": "The client/index.html includes inline CSS in a <style> tag (lines 11-17) that resets padding and margin globally. This should be moved to a separate CSS file or SCSS file for better maintainability and separation of concerns.",
+    "suggestion": "Move inline styles to a separate file:\n\nCreate client/src/styles/reset.scss:\n```scss\n* {\n  padding: 0;\n  margin: 0;\n  font-family: 'Roboto', sans-serif;\n}\n```\n\nThen update client/index.html:\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <link\n      href=\"https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap\"\n      rel=\"stylesheet\"\n    />\n    <link rel=\"icon\" href=\"/img/chart.png\" type=\"image/png\">\n    <title>chartify App</title>\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.jsx\"></script>\n  </body>\n</html>\n```\n\nThen import in client/src/main.jsx:\n```jsx\nimport './styles/reset.scss'\nimport App from './App'\n```",
+    "code_snippet": "    />\n    <link rel=\"icon\" href=\"/public/img/chart.png\" type=\"image/png\">\n    <style>\n      * {\n        padding: 0;\n        margin: 0;\n        font-family: 'Roboto', sans-serif;\n      }\n    </style>\n    <title>chartify App</title>\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.jsx\"></script>\n    \n  </body>\n</html>",
+    "line_numbers": "L9-25"
+  },
+  {
+    "category": "STRENGTH",
+    "file_name": "README.md",
+    "line_end": 71,
+    "line_start": 59,
+    "statement": "The README.md includes a comprehensive Technologies Used section (lines 61-68) that clearly lists all major dependencies and their purposes. This helps developers understand the tech stack and makes onboarding easier.",
+    "suggestion": "This is a best practice. The technologies section includes:\n1. Frontend framework (React.js)\n2. Styling approach (SCSS)\n3. UI component library (MUI)\n4. PDF export libraries (html2canvas & jsPDF)\n5. API mocking (Pretender)\n6. Notification library (react-toastify)\n\nConsider expanding this section with:\n- Version numbers for each technology\n- Brief explanation of why each technology was chosen\n- Links to official documentation",
+    "code_snippet": "4. Click the \"Download PDF\" button to save the chart.\n\n## Technologies Used\n\n- **React.js**\n- **SCSS** (for styling)\n- **MUI (Material-UI)** (for UI components)\n- **html2canvas & jsPDF** (for PDF export)\n- **Pretender** (for API mocking)\n- **react-toastify** (for alerts or notifications)",
+    "line_numbers": "L59-71"
+  },
+  {
+    "category": "STRENGTH",
+    "file_name": "README.md",
+    "line_end": 62,
+    "line_start": 52,
+    "statement": "The README.md includes a clear Usage section (lines 54-59) that provides step-by-step instructions for users to interact with the application. This demonstrates good documentation practices.",
+    "suggestion": "This is a best practice. The usage section is clear and concise. Consider enhancing it with:\n1. Screenshots or GIFs showing each feature\n2. Keyboard shortcuts (if any)\n3. Tips and tricks for power users\n4. Common issues and solutions",
+    "code_snippet": "The application will be available at `http://localhost:5173/`.\n\n## Usage\n\n1. View the employee list on the left panel.\n2. Use the search bar and filters to find specific employees.\n3. Drag and drop employees to change their reporting structure.\n4. Click the \"Download PDF\" button to save the chart.\n\n## Technologies Used",
+    "line_numbers": "L52-62"
+  }
+]

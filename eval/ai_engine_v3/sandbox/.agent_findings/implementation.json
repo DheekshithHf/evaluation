@@ -1,0 +1,202 @@
+[
+  {
+    "category": "STRENGTH",
+    "statement": "Mocked backend API correctly implemented using Pretender library with two endpoints: GET /api/employees returns employee data and PUT /api/employees/:id/manager updates manager relationship. The mock server properly intercepts fetch requests and returns JSON responses.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 74,
+    "line_end": 102,
+    "suggestion": "This is a good implementation of the mocked backend API requirement. The Pretender library correctly intercepts HTTP requests and provides realistic API responses. The PUT endpoint properly updates the managerId in the employee data structure.",
+    "code_snippet": "\n\nserver = new Pretender(function() {\n  \n  this.get('/api/employees', () => {\n    return [200, { 'Content-Type': 'application/json' }, JSON.stringify(employeeData)];\n  });\n\n  this.put('/api/employees/:id/manager', (request) => {\n    const id = parseInt(request.params.id);\n    const { managerId } = JSON.parse(request.requestBody);\n    \n    const employee = employeeData.find(emp => emp.id === id);\n    const newManager = employeeData.find(emp => emp.id === managerId);\n    \n    if (employee && newManager) {\n      employee.managerId = managerId;\n    }\n    \n    return [200, { 'Content-Type': 'application/json' }, JSON.stringify({ \n      success: true, \n      message: `Updated employee ${employee.name} (ID: ${employee.id}) manager to ${newManager.name} (ID: ${newManager.id})`,\n      employeeName: employee.name,\n      managerName: newManager.name\n    })];\n  });\n});\n\nconst TeamChip = styled(Chip)(({ theme, team }) => {",
+    "line_numbers": "L74-102"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Employee data model correctly includes all required fields: ID, Name, Designation, Team, and Manager (managerId). The data structure is properly used throughout the application for rendering and filtering.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 140,
+    "line_end": 164,
+    "suggestion": "The EmployeeNode component correctly accesses all required employee properties (id, name, designation, team, managerId, image) and displays them appropriately in the organization chart.",
+    "code_snippet": "    # ... [Middle 25 lines shown, 23 lines hidden] ...\n\n\n  const avatarSize = 40 + (zoomLevel * 10); \n  const nodeWidth = 140 + (zoomLevel * 20); \n  \n  return (\n    <div className=\"org-node-container\">\n      <div \n        className=\"org-node\"\n        draggable\n        onDragStart={(e) => onDragStart(e, employee.id)}\n        onDragOver={onDragOver}\n        onDrop={onDrop}\n        data-team={employee.team}\n        style={{ width: `${nodeWidth}px` }}\n      >\n        <div className=\"employee-avatar\">\n          <Avatar \n            src={employee.image} \n            alt={employee.name}\n            className=\"avatar-image\"\n            sx={{ width: avatarSize, height: avatarSize }}\n          />\n        </div>\n        <div className=\"employee-info\">",
+    "line_numbers": "L140-164"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Search functionality correctly implemented across multiple employee properties (name, designation, team) using case-insensitive matching. The search filter is applied before team filter, allowing combined filtering.",
+    "file_name": "client/src/components/memberList/MemberList.jsx",
+    "line_start": 84,
+    "line_end": 102,
+    "suggestion": "The search implementation correctly filters employees by checking if any of the three properties (name, designation, team) contain the search term in lowercase, meeting the requirement to search across employee properties.",
+    "code_snippet": "\n\n  let filteredEmployees = employees;\n  \n  if (selectedTeam) {\n    filteredEmployees = filteredEmployees.filter(emp => emp.team === selectedTeam);\n  }\n  \n\n  if (searchTerm) {\n    const searchLower = searchTerm.toLowerCase();\n    filteredEmployees = filteredEmployees.filter(emp => \n      emp.name.toLowerCase().includes(searchLower) || \n      emp.designation.toLowerCase().includes(searchLower) || \n      emp.team.toLowerCase().includes(searchLower)\n    );\n  }\n\n  return (",
+    "line_numbers": "L84-102"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Team-based filtering correctly implemented in MemberList component. The filter dropdown displays all unique teams extracted from employee data and filters the employee list accordingly.",
+    "file_name": "client/src/components/memberList/MemberList.jsx",
+    "line_start": 187,
+    "line_end": 211,
+    "suggestion": "The team filter is properly implemented with a Material-UI Select component that displays all available teams and filters the employee list when a team is selected.",
+    "code_snippet": "    # ... [Middle 25 lines shown, 12 lines hidden] ...\n                sx={{ \n                  borderRadius: 2,\n                  backgroundColor: 'rgba(255, 255, 255, 0.05)'\n                }}\n                MenuProps={{\n                  PaperProps: {\n                    sx: {\n                      backgroundColor: '#444444',\n                      color: 'white'\n                    }\n                  }\n                }}\n              >\n                <MenuItem value=\"\" sx={{ color: 'white' }}>All Teams</MenuItem>\n                {teams.map(team => (\n                  <MenuItem key={team} value={team} sx={{ color: 'white' }}>\n                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>\n                      <Box \n                        sx={{ \n                          width: 12, \n                          height: 12, \n                          borderRadius: '50%', \n                          backgroundColor: getTeamColor(team) \n                        }} \n                      />",
+    "line_numbers": "L187-211"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Organization chart hierarchy correctly generated using Manager ID relationship. The OrgChart component finds the root employee (managerId === null) and recursively builds the tree structure using EmployeeNode components that filter direct reports.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 193,
+    "line_end": 212,
+    "suggestion": "The hierarchy generation is correct: it identifies the root employee and uses the managerId relationship to build the tree. The EmployeeNode component recursively renders direct reports, creating the proper organizational structure.",
+    "code_snippet": "\n\nconst OrgChart = ({ employees, handleDrop, zoomLevel, setZoomLevel }) => {\n \n  const rootEmployee = employees.find(emp => emp.managerId === null);\n\n  const onDragStart = (e, employeeId) => {\n    e.dataTransfer.setData('employeeId', employeeId);\n  };\n\n  const handleZoomIn = () => {\n    if (zoomLevel < 3) setZoomLevel(zoomLevel + 1);\n  };\n\n  const handleZoomOut = () => {\n    if (zoomLevel > -2) setZoomLevel(zoomLevel - 1);\n  };\n  const handleDownloadPDF = async () => {\n    const chart = document.querySelector('.org-chart');",
+    "line_numbers": "L193-212"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Drag-and-drop functionality correctly implemented with proper data transfer. Employees can be dragged from the sidebar or chart and dropped on other employees to change their manager. The onDragStart and onDrop handlers properly manage the employee ID transfer.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 126,
+    "line_end": 154,
+    "suggestion": "The drag-and-drop implementation correctly uses HTML5 drag-and-drop API with dataTransfer to pass the employeeId between components. The onDrop handler properly calls handleDrop with the dragged employee ID and new manager ID.",
+    "code_snippet": "\n\nconst EmployeeNode = ({ employee, employees, handleDrop, onDragStart, zoomLevel }) => {\n  \n  const directReports = employees.filter(emp => emp.managerId === employee.id);\n\n  const onDragOver = (e) => {\n    e.preventDefault();\n  };\n\n  const onDrop = (e) => {\n    const draggedEmployeeId = parseInt(e.dataTransfer.getData('employeeId'));\n    handleDrop(draggedEmployeeId, employee.id);\n  };\n\n\n  const avatarSize = 40 + (zoomLevel * 10); \n  const nodeWidth = 140 + (zoomLevel * 20); \n  \n  return (\n    <div className=\"org-node-container\">\n      <div \n        className=\"org-node\"\n        draggable\n        onDragStart={(e) => onDragStart(e, employee.id)}\n        onDragOver={onDragOver}\n        onDrop={onDrop}\n        data-team={employee.team}\n        style={{ width: `${nodeWidth}px` }}",
+    "line_numbers": "L126-154"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Manager update API call correctly implemented. When an employee is dropped on a new manager, a PUT request is made to /api/employees/:id/manager with the new managerId, and the response is properly handled with a success toast notification.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 406,
+    "line_end": 430,
+    "suggestion": "The handleDrop function correctly makes the API call and updates the UI state. The response is properly parsed and displayed in a toast notification showing the employee and manager names.",
+    "code_snippet": "    # ... [Middle 25 lines shown, 12 lines hidden] ...\n    try {\n  \n      setEmployees(prevEmployees => \n        prevEmployees.map(emp => \n          emp.id === employeeId ? { ...emp, managerId: newManagerId } : emp\n        )\n      );\n      \n  \n      const response = await fetch(`/api/employees/${employeeId}/manager`, {\n        method: 'PUT',\n        headers: {\n          'Content-Type': 'application/json',\n        },\n        body: JSON.stringify({ managerId: newManagerId }),\n      });\n      \n      const result = await response.json();\n      \n      setToastMessage(`${result.employeeName} is now reporting to ${result.managerName}`);\n      setToastOpen(true);\n      \n      console.log(result.message); \n    } catch (err) {\n      console.error('Error updating employee manager:', err);",
+    "line_numbers": "L406-430"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Chart re-rendering after data changes is correctly implemented. The state update in handleDrop triggers a re-render of the EmployeeNode components, which recalculate directReports based on the updated managerId values.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 406,
+    "line_end": 414,
+    "suggestion": "The state update using setEmployees properly triggers React's re-render cycle, and the EmployeeNode component's directReports filter (line 130) automatically reflects the new manager relationships.",
+    "code_snippet": "    try {\n  \n      setEmployees(prevEmployees => \n        prevEmployees.map(emp => \n          emp.id === employeeId ? { ...emp, managerId: newManagerId } : emp\n        )\n      );",
+    "line_numbers": "L406-414"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Circular reference prevention correctly implemented. The wouldCreateCircularReference function traverses the manager chain to detect if assigning a new manager would create a circular dependency, preventing invalid organizational structures.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 437,
+    "line_end": 451,
+    "suggestion": "The circular reference check is properly implemented by walking up the manager chain from the new manager to the root, checking if the employee being moved appears in that chain.",
+    "code_snippet": "\n  \n  const wouldCreateCircularReference = (employeeId, newManagerId) => {\n    let currentManagerId = newManagerId;\n    while (currentManagerId !== null) {\n      if (currentManagerId === employeeId) {\n        return true;\n      }\n      const manager = employees.find(emp => emp.id === currentManagerId);\n      currentManagerId = manager ? manager.managerId : null;\n    }\n    return false;\n  };",
+    "line_numbers": "L437-451"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Team-based chart filtering correctly implemented. When a team is selected, the chart displays only employees from that team plus their managers (ancestors) to maintain the organizational hierarchy context.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 450,
+    "line_end": 473,
+    "suggestion": "The filteredChartEmployees logic correctly includes team members and their manager chain, ensuring the hierarchy remains intact while showing only relevant employees.",
+    "code_snippet": "\n  \n  const filteredChartEmployees = selectedTeam\n    ? employees.filter(emp => {\n        \n        if (emp.team === selectedTeam) return true;\n        \n        const isManager = employees\n          .filter(e => e.team === selectedTeam)\n          .some(e => {\n            let currentManagerId = e.managerId;\n            while (currentManagerId !== null) {\n              if (currentManagerId === emp.id) return true;\n              const manager = employees.find(m => m.id === currentManagerId);\n              currentManagerId = manager ? manager.managerId : null;\n            }\n            return false;\n          });\n          \n        return isManager;\n      })\n    : employees;\n\n  const toggleSidebar = () => {",
+    "line_numbers": "L450-473"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Two-column layout correctly implemented with left sidebar for employee list and filters, and right panel for organization chart. The sidebar is collapsible with a toggle button, and both panels are properly synchronized.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 518,
+    "line_end": 542,
+    "suggestion": "The layout uses flexbox with proper flex properties to create a responsive two-column design. The MemberList sidebar and OrgChart main content are properly separated and can be toggled.",
+    "code_snippet": "    # ... [Middle 25 lines shown, 20 lines hidden] ...\n          teams={teams}\n        />\n        \n        <Box className=\"main-content\" sx={{ \n          flex: 1, \n          overflow: 'auto', \n          backgroundColor: 'white', \n          boxShadow: '0 2px 12px rgba(0, 0, 0, 0.1)', \n          position: 'relative', \n          borderLeft: '1px solid #e0e0e0' \n        }}>\n          <Typography \n            variant=\"h6\" \n            className=\"panel-title\"\n            sx={{\n              padding: '12px',\n              margin: 0,\n              background: 'linear-gradient(135deg,rgb(219, 98, 0),rgb(255, 115, 0))',\n              color: 'white',\n              fontWeight: 600,\n              textAlign: 'center',\n              display: 'flex',\n              alignItems: 'center',\n              justifyContent: 'center'\n            }}",
+    "line_numbers": "L518-542"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Employee list correctly displays name, designation, and team for each employee with visual indicators (icons and team-colored borders). The list items are draggable and properly styled.",
+    "file_name": "client/src/components/memberList/MemberList.jsx",
+    "line_start": 0,
+    "line_end": 0,
+    "suggestion": "The employee list items display all required information with proper Material-UI components (Avatar, Typography, Icons) and custom styling for team colors and hover effects.",
+    "code_snippet": "",
+    "line_numbers": "L0-0"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Edge case handling for no manager (root employee) is correctly implemented. The OrgChart component finds the employee with managerId === null and uses it as the root of the hierarchy.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 195,
+    "line_end": 200,
+    "suggestion": "The root employee detection correctly handles the case where an employee has no manager by checking for null managerId.",
+    "code_snippet": "const OrgChart = ({ employees, handleDrop, zoomLevel, setZoomLevel }) => {\n \n  const rootEmployee = employees.find(emp => emp.managerId === null);\n\n  const onDragStart = (e, employeeId) => {\n    e.dataTransfer.setData('employeeId', employeeId);",
+    "line_numbers": "L195-200"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Zoom functionality correctly implemented with zoom controls that adjust the size of employee nodes and padding. The zoom level is constrained between -2 and 3 to prevent extreme scaling.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 201,
+    "line_end": 211,
+    "suggestion": "The zoom controls properly update the zoomLevel state and pass it to EmployeeNode components which use it to calculate dynamic sizes for avatars and node widths.",
+    "code_snippet": "  };\n\n  const handleZoomIn = () => {\n    if (zoomLevel < 3) setZoomLevel(zoomLevel + 1);\n  };\n\n  const handleZoomOut = () => {\n    if (zoomLevel > -2) setZoomLevel(zoomLevel - 1);\n  };\n  const handleDownloadPDF = async () => {\n    const chart = document.querySelector('.org-chart');",
+    "line_numbers": "L201-211"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "PDF export functionality correctly implemented using html2canvas and jsPDF libraries. The chart is converted to an image and embedded in a PDF with proper formatting, headers, and decorative elements.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 0,
+    "line_end": 0,
+    "suggestion": "The PDF export properly captures the organization chart, adds headers with date, and includes decorative borders. The implementation handles the cloned document to customize the appearance before conversion.",
+    "code_snippet": "",
+    "line_numbers": "L0-0"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Loading and error states are properly handled. The component displays loading text while fetching employees and shows error messages if the fetch fails.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 475,
+    "line_end": 493,
+    "suggestion": "The loading and error states are correctly managed with useState and displayed using Material-UI Typography components with appropriate styling.",
+    "code_snippet": "  };\n\n  if (loading) {\n    return (\n      <Box className=\"org-chart-page\" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>\n        <Typography variant=\"h6\">Loading organization data...</Typography>\n      </Box>\n    );\n  }\n\n  if (error) {\n    return (\n      <Box className=\"org-chart-page\" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>\n        <Typography variant=\"h6\" color=\"error\">{error}</Typography>\n      </Box>\n    );\n  }\n\n  return (",
+    "line_numbers": "L475-493"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Success toast notification correctly displays after manager update with employee and manager names. The toast uses Material-UI Snackbar with custom styling and animation.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 357,
+    "line_end": 363,
+    "suggestion": "The toast notification is properly implemented with state management and displays the result message from the API response.",
+    "code_snippet": "  \n \n  const [toastOpen, setToastOpen] = useState(false);\n  const [toastMessage, setToastMessage] = useState('');\n\n  useEffect(() => {\n    window.scrollTo(0, 0);",
+    "line_numbers": "L357-363"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Responsive design implemented with collapsible sidebar and proper Material-UI components. The layout adapts to different screen sizes with flexbox and responsive styling.",
+    "file_name": "client/src/components/memberList/MemberList.jsx",
+    "line_start": 101,
+    "line_end": 122,
+    "suggestion": "The sidebar uses responsive width (320px when open, 60px when closed) and proper Material-UI styling for different screen sizes.",
+    "code_snippet": "\n  return (\n    <Box \n      className={`sidebar ${isOpen ? 'open' : 'closed'}`}\n      sx={{ \n        backgroundColor: '#333333',\n        height: 'calc(100vh - 5rem)',\n        overflow: 'scroll',\n        top: 0,\n        display: 'flex',\n        flexDirection: 'column',\n        boxShadow: '2px 0 12px rgba(0, 0, 0, 0.2)',\n        transition: 'width 0.3s ease',\n        position: 'relative',\n        zIndex: 10,\n        width: isOpen ? '320px' : '60px',\n        left: 0,\n        color: 'white' \n      }}\n    >\n      <Box \n        className=\"sidebar-header\"",
+    "line_numbers": "L101-122"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Employee data fetching correctly implemented using fetch API with proper error handling. The data is fetched once on component mount and stored in state.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 365,
+    "line_end": 385,
+    "suggestion": "The useEffect hook properly fetches employee data on mount and handles errors by setting error state and logging to console.",
+    "code_snippet": "\n \n  useEffect(() => {\n    const fetchEmployees = async () => {\n      try {\n        setLoading(true);\n        const response = await fetch('/api/employees');\n        const data = await response.json();\n        setEmployees(data);\n        setLoading(false);\n      } catch (err) {\n        setError('Failed to fetch employees. Please try again later.');\n        setLoading(false);\n        console.error('Error fetching employees:', err);\n      }\n    };\n\n    fetchEmployees();\n  }, []);",
+    "line_numbers": "L365-385"
+  },
+  {
+    "category": "STRENGTH",
+    "statement": "Teams extraction correctly implemented. The component extracts unique teams from employee data and populates the team filter dropdown dynamically.",
+    "file_name": "client/src/pages/chartPage/ChartPage.jsx",
+    "line_start": 384,
+    "line_end": 391,
+    "suggestion": "The teams are correctly extracted using Set to get unique values and then converted back to an array for the filter dropdown.",
+    "code_snippet": "\n  \n  useEffect(() => {\n    const uniqueTeams = [...new Set(employees.map(emp => emp.team))];\n    setTeams(uniqueTeams);\n  }, [employees]);",
+    "line_numbers": "L384-391"
+  }
+]
