@@ -64,51 +64,31 @@ Frontend will run at: **http://localhost:5173**
 
 ---
 
+
 ## 📖 Usage
 
-1. Open frontend at `http://localhost:3000`
-2. Enter a GitHub repository URL
-3. Click "Start Review"
-4. Wait for the AI agents to analyze the code
-5. View the detailed evaluation report
+1. Open the frontend at `http://localhost:3000`.
+2. Use the form to select:
+   - **Assignment** (e.g., Gmail, Chartify, E-Commerce, Social Media)
+   - **Role** (e.g., Senior Backend, Junior Backend, Senior Frontend, Junior Frontend)
+   - **Project Type** (Backend or Frontend)
+   - **GitHub Repository URL**
+3. Click "Start Review" to begin the evaluation.
+4. The AI agents will analyze the code and provide a detailed evaluation report.
+5. Use the **History** page to:
+   - View all past reviews
+   - Delete a report
+   - Re-evaluate a report (triggers a fresh analysis)
+   - View the full report for any completed review
 
-## 🔄 Switching Between Frontend and Backend Review Modes
+No manual code changes are needed to switch between frontend/backend or assignment/role. All options are available directly in the web UI.
 
-To change the assignment context and role for frontend or backend reviews, update the comments in `views.py` as follows:
+### Example repo URLs
 
-### Assignment Context in `run_analysis_pipeline`
-- **Backend review:**  
-  Uncomment:
-  ```python
-  assignment_file = current_dir / 'config' / 'assignment' / 'gmail.md'
-  ```
-  Frontend review:
-    Comment out the backend line and uncomment:
-    ```python
-        assignment_file = current_dir / 'config' / 'assignment' / 'chartify.md'
-    ```
-Role in api_review
-Backend review:
-    Uncomment:
-    ```python
-        role = 'senior_backend'
-    ```
-Frontend review:
-    Comment out the backend line and uncomment:
-    ```python
-        # role = 'junior_frontend'
-    ```
-
----
-
-## Input 
-
-Example repo URLS :
-
--  https://github.com/KeeerthanaMG/Gmail_processing_backend.git
--  https://github.com/Deeks010/Happyfox
--  https://github.com/ramya-git812/HappyFoxAssessment
--  https://github.com/Vishaal19fl/happyfox-assignment-chartify
+- https://github.com/KeeerthanaMG/Gmail_processing_backend.git
+- https://github.com/Deeks010/Happyfox
+- https://github.com/ramya-git812/HappyFoxAssessment
+- https://github.com/Vishaal19fl/happyfox-assignment-chartify
 
 ## 🔧 Project Structure
 
